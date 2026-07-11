@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vira — AI Content Machine for Creators</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+/* ============ VIRA — fixed brand: purple / black / white ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#08080c;
+  --panel:#111119;
+  --panel-2:#16161f;
+  --panel-3:#1d1d29;
+  --line:#26263400;
+  --border:#2a2a3a;
+  --purple:#8b5cf6;
+  --purple-2:#a855f7;
+  --purple-deep:#6d28d9;
+  --grad:linear-gradient(135deg,#7c3aed 0%,#a855f7 55%,#c026d3 100%);
+  --white:#ffffff;
+  --muted:#a1a1b3;
+  --muted-2:#6f6f82;
+  --radius:16px;
+  --radius-sm:10px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--black);
+  color:var(--white);
+  font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(60vw 60vw at 85% -10%, rgba(168,85,247,.16), transparent 60%),
+    radial-gradient(50vw 50vw at -10% 110%, rgba(124,58,237,.14), transparent 60%);
+}
+h1,h2,h3,h4,.brand{font-family:'Sora',sans-serif}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+::selection{background:var(--purple);color:#fff}
+input,textarea,select{font-family:inherit}
+/* scrollbars */
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-thumb{background:#2c2c3d;border-radius:99px}
+*::-webkit-scrollbar-thumb:hover{background:var(--purple-deep)}
+
+/* ---------- shared components ---------- */
+.gradient-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  border:none;border-radius:99px;padding:.85rem 1.6rem;font-weight:600;font-size:.9rem;
+  background:var(--grad);color:#fff;transition:transform .15s ,box-shadow .2s,opacity .2s;
+  box-shadow:0 8px 30px rgba(124,58,237,.35);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(124,58,237,.5)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--white);box-shadow:none}
+.btn-ghost:hover{background:var(--panel-3);border-color:var(--purple);box-shadow:none}
+.btn-sm{padding:.55rem 1rem;font-size:.8rem}
+.chip{
+  display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:99px;
+  background:var(--panel-3);border:1px solid var(--border);color:var(--muted);font-size:.82rem;
+  cursor:pointer;transition:.15s;user-select:none;
+}
+.chip:hover{border-color:var(--purple);color:#fff}
+.chip.active{background:var(--grad);color:#fff;border-color:transparent}
+.field{margin-bottom:1.1rem}
+.field label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:.5rem;letter-spacing:.02em}
+.input,textarea.input,select.input{
+  width:100%;background:var(--panel-2);border:1px solid var(--border);color:#fff;
+  border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.95rem;transition:border .15s,box-shadow .15s;
+}
+.input:focus,textarea.input:focus,select.input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+textarea.input{resize:vertical;min-height:90px;line-height:1.6}
+.tag{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.25rem .6rem;border-radius:99px}
+.tag-Growth{background:rgba(56,189,248,.16);color:#7dd3fc}
+.tag-Authority{background:rgba(168,85,247,.18);color:#d8b4fe}
+.tag-Relationship{background:rgba(244,114,182,.16);color:#f9a8d4}
+.tag-Product{background:rgba(52,211,153,.16);color:#6ee7b7}
+.hidden{display:none!important}
+.spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fade-in{animation:fade .4s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- centered screen wrap (login / onboarding) ---------- */
+.screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1.2rem}
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));
+  border:1px solid var(--border);border-radius:24px;padding:2.5rem;width:100%;max-width:520px;
+  backdrop-filter:blur(10px);box-shadow:0 30px 80px rgba(0,0,0,.5);
+}
+.logo-lg{font-family:'Sora';font-weight:800;font-size:2.4rem;letter-spacing:-.02em;display:flex;align-items:center;gap:.55rem}
+.logo-dot{width:14px;height:14px;border-radius:50%;background:var(--grad);box-shadow:0 0 20px var(--purple)}
+.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.18em;color:var(--purple-2);font-weight:700;margin-bottom:.9rem}
+
+/* ---------- app shell ---------- */
+#app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:1.2rem;
+  padding:.85rem clamp(1rem,4vw,2.5rem);border-bottom:1px solid var(--border);
+  background:rgba(8,8,12,.82);backdrop-filter:blur(14px);
+}
+.brand{font-weight:800;font-size:1.35rem;letter-spacing:-.02em;display:flex;align-items:center;gap:.5rem}
+.tabs{display:flex;gap:.3rem;flex:1;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  white-space:nowrap;padding:.6rem 1rem;border-radius:99px;background:transparent;border:none;
+  color:var(--muted);font-weight:600;font-size:.88rem;transition:.15s;position:relative;
+}
+.tab:hover{color:#fff}
+.tab.active{color:#fff;background:var(--panel-3)}
+.tab .lock{font-size:.7rem;margin-left:.25rem;opacity:.7}
+.usermenu{display:flex;align-items:center;gap:.6rem}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+.badge-pro{font-size:.62rem;font-weight:800;letter-spacing:.1em;padding:.2rem .5rem;border-radius:99px;background:var(--grad);text-transform:uppercase}
+.badge-trial{font-size:.62rem;font-weight:800;letter-spacing:.1em;padding:.2rem .5rem;border-radius:99px;background:var(--panel-3);border:1px solid var(--border);color:var(--muted);text-transform:uppercase}
+.iconbtn{background:transparent;border:1px solid var(--border);color:var(--muted);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:.15s}
+.iconbtn:hover{color:#fff;border-color:var(--purple)}
+main{flex:1;padding:clamp(1.2rem,4vw,2.5rem);max-width:1240px;width:100%;margin:0 auto}
+.tabpanel{display:none}
+.tabpanel.active{display:block;animation:fade .35s ease both}
+.page-head{margin-bottom:1.8rem}
+.page-head h2{font-size:clamp(1.6rem,3.5vw,2.2rem);font-weight:800;letter-spacing:-.02em;margin-bottom:.4rem}
+.page-head p{color:var(--muted);max-width:640px}
+
+/* ---------- calendar ---------- */
+.len-row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:1.2rem 0 1.6rem}
+.cal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.day-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.15rem;
+  cursor:pointer;transition:.18s;position:relative;overflow:hidden;
+}
+.day-card::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--grad);opacity:0;transition:.18s}
+.day-card:hover{border-color:var(--purple);transform:translateY(-3px)}
+.day-card:hover::before{opacity:1}
+.day-card .dnum{font-size:.72rem;color:var(--muted-2);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.55rem}
+.day-card .dtitle{font-family:'Sora';font-weight:600;font-size:1rem;line-height:1.35;margin-bottom:.7rem;min-height:2.7em}
+.day-card .drow{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.day-card .dpillar{font-size:.78rem;color:var(--purple-2);font-weight:600}
+
+/* ---------- output block + controls ---------- */
+.gen-panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem}
+.wc-wrap{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.wc-wrap input[type=number]{width:110px}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;flex:1;min-width:160px;height:6px;border-radius:99px;
+  background:linear-gradient(90deg,var(--purple),var(--purple-2));background-size:var(--fill,50%) 100%;background-repeat:no-repeat;
+  outline:none;
+}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:transparent}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5);margin-top:-7px;border:3px solid var(--purple)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--purple)}
+.output{
+  white-space:pre-wrap;word-wrap:break-word;background:var(--panel-2);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:1.3rem 1.4rem;line-height:1.75;font-size:1rem;min-height:120px;
+}
+.output h1,.output h2,.output h3{font-family:'Sora';margin:1rem 0 .5rem}
+.export-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.placeholder-note{color:var(--muted-2);font-style:italic}
+
+/* niche cards */
+.niche-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.niche-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:1.3rem}
+.niche-card h3{font-size:1.05rem;color:var(--purple-2);margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem}
+
+/* modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(4,4,8,.72);backdrop-filter:blur(6px);z-index:100;display:flex;align-items:center;justify-content:center;padding:1.2rem;animation:fade .25s ease both}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:22px;width:100%;max-width:960px;max-height:92vh;overflow:auto;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+.modal-head{position:sticky;top:0;background:var(--panel);display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.5rem 1.6rem 1rem;border-bottom:1px solid var(--border);z-index:2}
+.modal-body{padding:1.4rem 1.6rem 1.8rem}
+.paywall{max-width:520px;text-align:center}
+.price{font-family:'Sora';font-weight:800;font-size:3rem;margin:.4rem 0}
+.feature-li{display:flex;align-items:center;gap:.6rem;text-align:left;padding:.4rem 0;color:var(--muted)}
+.feature-li svg{color:var(--purple-2);flex-shrink:0}
+.progress-dots{display:flex;gap:.4rem;margin-bottom:1.6rem}
+.progress-dots span{height:5px;flex:1;border-radius:99px;background:var(--panel-3)}
+.progress-dots span.on{background:var(--grad)}
+.pillars-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.7rem}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel-3);border:1px solid var(--purple);color:#fff;padding:.8rem 1.3rem;border-radius:99px;font-size:.88rem;font-weight:600;z-index:200;opacity:0;transition:.3s;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.locked-veil{text-align:center;padding:3rem 1rem;border:1px dashed var(--border);border-radius:var(--radius);background:var(--panel)}
+.locked-veil .lockicon{width:54px;height:54px;border-radius:50%;background:var(--panel-3);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+.q-block{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:1.3rem 1.4rem;margin-bottom:1rem}
+.q-block .qlabel{font-weight:600;margin-bottom:.7rem}
+.matgrid{display:grid;gap:1rem}
+details.mat{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+details.mat>summary{list-style:none;cursor:pointer;padding:1.1rem 1.3rem;font-family:'Sora';font-weight:600;display:flex;align-items:center;justify-content:space-between}
+details.mat>summary::-webkit-details-marker{display:none}
+details.mat[open]>summary{border-bottom:1px solid var(--border)}
+.mat .matbody{padding:1.2rem 1.3rem}
+.small{font-size:.82rem;color:var(--muted)}
+@media(max-width:640px){
+  .card{padding:1.6rem}
+  .topbar{gap:.6rem;padding:.7rem 1rem}
+  .brand span.tagline{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="screen-login" class="screen">
+  <div class="card fade-in">
+    <div class="logo-lg gradient-text" style="margin-bottom:1.3rem"><span class="logo-dot"></span>Vira</div>
+    <p class="eyebrow">AI content machine for creators</p>
+    <h1 style="font-size:1.9rem;line-height:1.2;margin-bottom:.7rem">One input.<br><span class="gradient-text">Everything else writes itself.</span></h1>
+    <p style="color:var(--muted);margin-bottom:1.8rem">Log in to start. Your free trial includes a live 3-day content calendar — no card needed.</p>
+    <form id="login-form">
+      <div class="field">
+        <label>Your name</label>
+        <input class="input" id="login-name" placeholder="e.g. Ada" required />
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input class="input" id="login-email" type="email" placeholder="you@email.com" required />
+      </div>
+      <button class="btn" style="width:100%" type="submit">Enter Vira →</button>
+    </form>
+    <p class="small" style="margin-top:1rem;text-align:center">No password. Your email is your key — returning users pick up right where they left off.</p>
+  </div>
+</section>
+
+<!-- ============ ONBOARDING ============ -->
+<section id="screen-onboarding" class="screen hidden">
+  <div class="card fade-in">
+    <div class="logo-lg gradient-text" style="font-size:1.6rem;margin-bottom:1.3rem"><span class="logo-dot"></span>Vira</div>
+    <div class="progress-dots" id="ob-dots"></div>
+    <div id="ob-step"></div>
+  </div>
+</section>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand gradient-text"><span class="logo-dot"></span>Vira</div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="calendar">Growth Calendar</button>
+      <button class="tab" data-tab="niche">Niche Decode</button>
+      <button class="tab" data-tab="foundry">Product Foundry</button>
+      <button class="tab" data-tab="ads">Ads &amp; Sales Copy</button>
+    </nav>
+    <div class="usermenu">
+      <span id="plan-badge" class="badge-trial">Trial</span>
+      <button class="iconbtn" id="btn-settings" title="AI settings">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <div class="avatar" id="avatar" title="Log out">V</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== CALENDAR ===== -->
+    <section class="tabpanel active" id="panel-calendar">
+      <div class="page-head">
+        <h2>Growth Calendar</h2>
+        <p>A full campaign that cycles your pillars and balances Growth, Authority, Relationship and Product. Click any day to write a post that lives and breathes that one topic.</p>
+      </div>
+      <div class="len-row" id="len-row"></div>
+      <div style="margin-bottom:1.4rem">
+        <button class="btn" id="btn-gen-cal"><span>Generate calendar</span></button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </section>
+
+    <!-- ===== NICHE ===== -->
+    <section class="tabpanel" id="panel-niche">
+      <div class="page-head">
+        <h2>Niche Decode</h2>
+        <p>What your niche actually rewards — posting rhythm, winning formats, and the save/share triggers that make content travel.</p>
+      </div>
+      <div id="niche-lock"></div>
+      <div id="niche-live" class="hidden">
+        <button class="btn" id="btn-gen-niche" style="margin-bottom:1.4rem">Decode my niche</button>
+        <div class="niche-grid" id="niche-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== FOUNDRY ===== -->
+    <section class="tabpanel" id="panel-foundry">
+      <div class="page-head">
+        <h2>Product Foundry</h2>
+        <p>Answer a few questions — type or tap a suggestion — then let Vira build the whole product plus its launch and sales kit.</p>
+      </div>
+      <div id="foundry-lock"></div>
+      <div id="foundry-live" class="hidden"></div>
+    </section>
+
+    <!-- ===== ADS ===== -->
+    <section class="tabpanel" id="panel-ads">
+      <div class="page-head">
+        <h2>Ads, Sales &amp; Promotional Copywriter</h2>
+        <p>Pick a copy type, describe what you need, dial the length — get finished, on-brand copy ready to ship.</p>
+      </div>
+      <div id="ads-lock"></div>
+      <div id="ads-live" class="hidden"></div>
+    </section>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   VIRA — state, storage, and AI engine
+   ===================================================================== */
+const LS = {
+  users:'vira_users_v1',
+  current:'vira_current_v1',
+  key:'vira_gemini_key_v1'
+};
+const VIBES = ['Bold','Warm','Expert','Funny','Inspirational'];
+const TAGS = ['Growth','Authority','Relationship','Product'];
+const PAID_LENGTHS = [7,14,30,60,90,180,365];
+
+/* ---- storage helpers ---- */
+const loadUsers = () => { try{return JSON.parse(localStorage.getItem(LS.users))||{}}catch{return {}} };
+const saveUsers = u => localStorage.setItem(LS.users, JSON.stringify(u));
+let CURRENT = null; // current user object (reference into users map)
+
+function getUser(email){ const u=loadUsers(); return u[email.toLowerCase()]; }
+function persist(){ const u=loadUsers(); if(CURRENT){ u[CURRENT.email]=CURRENT; saveUsers(u);} }
+
+/* =====================================================================
+   MODEL ROUTING (target architecture)
+   ---------------------------------------------------------------------
+   Vira is designed to route each task to the model that does it best:
+     • Claude  (Anthropic) — long-form, emotionally resonant writing:
+                 Relationship posts, sales pages, full product/course content.
+     • Gemini  (Google)    — fast structured gen: Growth/Authority posts,
+                 FAQs, short ad copy, calendar skeletons.
+     • ChatGPT (OpenAI)    — brainstorming: Foundry suggestion chips,
+                 alternate headlines/angles, quick variations.
+   True routing needs your own backend holding separate Anthropic + OpenAI
+   keys and calling each provider directly. Inside AI Studio only Gemini is
+   reachable, so route() currently resolves everything to Gemini — the single
+   default + fallback — while preserving the intended task→provider mapping
+   for when Vira moves onto its own backend.
+   ===================================================================== */
+function route(task){
+  const target = {
+    relationship_post:'claude', sales_page:'claude', product_content:'claude',
+    growth_post:'gemini', authority_post:'gemini', faq:'gemini',
+    calendar:'gemini', short_ad:'gemini',
+    foundry_chips:'chatgpt', headlines:'chatgpt', variations:'chatgpt'
+  }[task] || 'gemini';
+  // Inside AI Studio, every route falls back to Gemini.
+  return { target, provider:'gemini', model:'gemini-2.0-flash' };
+}
+
+/* ---- Gemini call ---- */
+async function callGemini(prompt, {json=false, maxWords=null}={}){
+  let key = localStorage.getItem(LS.key);
+  if(!key){ key = await promptForKey(); if(!key) throw new Error('no-key'); }
+  const maxTokens = maxWords ? Math.min(8192, Math.max(512, Math.round(maxWords*1.9))) : 8192;
+  const body = {
+    contents:[{parts:[{text:prompt}]}],
+    generationConfig:{ temperature:0.9, maxOutputTokens:maxTokens }
+  };
+  if(json) body.generationConfig.responseMimeType='application/json';
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`;
+  const res = await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!res.ok){
+    let msg = res.status+' error';
+    try{ const e=await res.json(); msg = e.error?.message||msg; }catch{}
+    if(res.status===400 && /API key/i.test(msg)){ localStorage.removeItem(LS.key); }
+    throw new Error(msg);
+  }
+  const data = await res.json();
+  const text = data?.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
+  if(!text) throw new Error('Empty response from model — try again or lower the word count.');
+  return text;
+}
+
+/* brand profile → prompt seed (used on EVERY generation) */
+function brandSeed(){
+  const p = CURRENT.profile;
+  return `BRAND PROFILE (obey this on every line — never contradict it):
+• Known for: ${p.knownFor}
+• Writing for exactly one person: ${p.who}
+• Content pillars: ${p.pillars.join(', ')}
+• Voice / vibe: ${p.vibe}
+Write in that voice. Speak to that one person as if no one else exists.`;
+}
+
+/* =====================================================================
+   SCREEN ROUTING
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+function show(id){ ['screen-login','screen-onboarding','app'].forEach(x=>$('#'+x).classList.add('hidden')); $('#'+id).classList.remove('hidden'); }
+
+function boot(){
+  const email = localStorage.getItem(LS.current);
+  if(email){ const u=getUser(email); if(u){ CURRENT=u; if(u.profile && u.profile.done){ enterApp(); return;} else { startOnboarding(); return;} } }
+  show('screen-login');
+}
+
+/* ---- login ---- */
+$('#login-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  const name=$('#login-name').value.trim();
+  const email=$('#login-email').value.trim().toLowerCase();
+  if(!name||!email) return;
+  const users=loadUsers();
+  if(users[email]){ CURRENT=users[email]; CURRENT.name=name; }
+  else { CURRENT={name,email,paid:false,profile:{done:false},createdAt:Date.now(),data:{}}; users[email]=CURRENT; }
+  saveUsers(users);
+  localStorage.setItem(LS.current, email);
+  if(CURRENT.profile && CURRENT.profile.done) enterApp(); else startOnboarding();
+});
+
+/* =====================================================================
+   ONBOARDING (one step at a time)
+   ===================================================================== */
+let obStep=0, obData={knownFor:'',who:'',pillars:['','','','',''],vibe:''};
+const OB_STEPS=5; // 4 questions + welcome-ish handled inline (we use 4 real q's)
+
+function startOnboarding(){
+  show('screen-onboarding');
+  obData = CURRENT.profile && CURRENT.profile.knownFor
+    ? {knownFor:CURRENT.profile.knownFor,who:CURRENT.profile.who,pillars:[...CURRENT.profile.pillars,'','','','',''].slice(0,Math.max(5,CURRENT.profile.pillars.length)),vibe:CURRENT.profile.vibe}
+    : {knownFor:'',who:'',pillars:['','','','',''],vibe:''};
+  obStep=0; renderOb();
+}
+function renderDots(){
+  const d=$('#ob-dots'); d.innerHTML='';
+  for(let i=0;i<4;i++){ const s=document.createElement('span'); if(i<=obStep) s.className='on'; d.appendChild(s); }
+}
+function renderOb(){
+  renderDots();
+  const el=$('#ob-step'); el.className='fade-in';
+  if(obStep===0){
+    el.innerHTML=`
+      <p class="eyebrow">Step 1 of 4</p>
+      <h1 style="font-size:1.5rem;margin-bottom:.5rem">What do you want your page to be known for?</h1>
+      <p style="color:var(--muted);margin-bottom:1.2rem">One clear sentence. This is Vira's north star.</p>
+      <textarea class="input" id="ob-input" placeholder="e.g. Helping young Christians build wealth without losing their faith">${obData.knownFor}</textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:1.4rem"><button class="btn" id="ob-next">Continue →</button></div>`;
+    $('#ob-next').onclick=()=>{ obData.knownFor=$('#ob-input').value.trim(); if(!obData.knownFor)return toast('Give me one line to work with'); obStep=1; renderOb(); };
+  }
+  else if(obStep===1){
+    el.innerHTML=`
+      <p class="eyebrow">Step 2 of 4</p>
+      <h1 style="font-size:1.5rem;margin-bottom:.5rem">Who is the ONE person you're creating for?</h1>
+      <p style="color:var(--muted);margin-bottom:1.2rem">Not an audience. One human. Describe them.</p>
+      <textarea class="input" id="ob-input" placeholder="e.g. A 27-year-old Lagos creative earning ₦300k who feels stuck and secretly ambitious">${obData.who}</textarea>
+      <div style="display:flex;justify-content:space-between;margin-top:1.4rem"><button class="btn-ghost btn" id="ob-back">← Back</button><button class="btn" id="ob-next">Continue →</button></div>`;
+    $('#ob-back').onclick=()=>{obStep=0;renderOb()};
+    $('#ob-next').onclick=()=>{ obData.who=$('#ob-input').value.trim(); if(!obData.who)return toast('Describe your one person'); obStep=2; renderOb(); };
+  }
+  else if(obStep===2){
+    const fields=obData.pillars.map((v,i)=>`
+      <div class="field" style="margin-bottom:.6rem">
+        <input class="input pillar-inp" data-i="${i}" placeholder="Pillar ${i+1}${i<3?' (e.g. '+['Faith','Money','Storytelling'][i]+')':''}" value="${v.replace(/"/g,'&quot;')}"/>
+      </div>`).join('');
+    el.innerHTML=`
+      <p class="eyebrow">Step 3 of 4</p>
+      <h1 style="font-size:1.5rem;margin-bottom:.5rem">Your content pillars</h1>
+      <p style="color:var(--muted);margin-bottom:1.2rem">The things you teach, share and talk about. Fill at least one — the more, the richer every calendar. This is the backbone.</p>
+      <div id="pillar-fields">${fields}</div>
+      <button class="btn-ghost btn btn-sm" id="ob-addpillar" style="margin-top:.2rem">+ Add another pillar</button>
+      <div style="display:flex;justify-content:space-between;margin-top:1.4rem"><button class="btn-ghost btn" id="ob-back">← Back</button><button class="btn" id="ob-next">Continue →</button></div>`;
+    $('#ob-addpillar').onclick=()=>{ syncPillars(); obData.pillars.push(''); renderOb(); };
+    $('#ob-back').onclick=()=>{syncPillars();obStep=1;renderOb()};
+    $('#ob-next').onclick=()=>{ syncPillars(); const filled=obData.pillars.filter(p=>p.trim()); if(!filled.length)return toast('Add at least one pillar'); obStep=3; renderOb(); };
+  }
+  else if(obStep===3){
+    el.innerHTML=`
+      <p class="eyebrow">Step 4 of 4</p>
+      <h1 style="font-size:1.5rem;margin-bottom:.5rem">What's your vibe?</h1>
+      <p style="color:var(--muted);margin-bottom:1.2rem">Vira writes in this energy every single time.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:.6rem" id="vibe-chips">
+        ${VIBES.map(v=>`<div class="chip ${obData.vibe===v?'active':''}" data-v="${v}">${v}</div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:1.6rem"><button class="btn-ghost btn" id="ob-back">← Back</button><button class="btn" id="ob-finish">Finish setup →</button></div>`;
+    $$('#vibe-chips .chip').forEach(c=>c.onclick=()=>{ obData.vibe=c.dataset.v; $$('#vibe-chips .chip').forEach(x=>x.classList.remove('active')); c.classList.add('active'); });
+    $('#ob-back').onclick=()=>{obStep=2;renderOb()};
+    $('#ob-finish').onclick=()=>{ if(!obData.vibe)return toast('Pick a vibe'); finishOnboarding(); };
+  }
+}
+function syncPillars(){ $$('.pillar-inp').forEach(inp=>{ obData.pillars[+inp.dataset.i]=inp.value; }); }
+function finishOnboarding(){
+  CURRENT.profile={ done:true, knownFor:obData.knownFor, who:obData.who,
+    pillars:obData.pillars.map(p=>p.trim()).filter(Boolean), vibe:obData.vibe };
+  persist();
+  enterApp();
+}
+
+/* =====================================================================
+   APP ENTRY + ACCESS
+   ===================================================================== */
+const isPaid = () => !!(CURRENT && CURRENT.paid);
+function enterApp(){
+  show('app');
+  $('#avatar').textContent=(CURRENT.name||'V').trim().charAt(0).toUpperCase();
+  refreshPlanUI();
+  renderLengths();
+  renderNiche();
+  renderFoundry();
+  renderAds();
+  restoreCalendar();
+}
+function refreshPlanUI(){
+  const b=$('#plan-badge');
+  if(isPaid()){ b.className='badge-pro'; b.textContent='Pro'; }
+  else { b.className='badge-trial'; b.textContent='Free trial'; }
+  // lock indicators on tabs
+  $$('.tab').forEach(t=>{
+    const locked = !isPaid() && ['niche','foundry','ads'].includes(t.dataset.tab);
+    t.querySelector('.lock')?.remove();
+    if(locked){ const s=document.createElement('span'); s.className='lock'; s.textContent='🔒'; t.appendChild(s); }
+  });
+}
+
+/* tabs */
+$('#tabs').addEventListener('click', e=>{
+  const t=e.target.closest('.tab'); if(!t)return;
+  const tab=t.dataset.tab;
+  if(!isPaid() && ['niche','foundry','ads'].includes(tab)){ openPaywall(); return; }
+  $$('.tab').forEach(x=>x.classList.remove('active'));
+  $$('.tabpanel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  $('#panel-'+tab).classList.add('active');
+});
+$('#avatar').onclick=()=>{ if(confirm('Log out of Vira?')){ localStorage.removeItem(LS.current); CURRENT=null; location.reload(); } };
+$('#btn-settings').onclick=openSettings;
+
+/* =====================================================================
+   PAYWALL + PAYMENT (one-time ₦2,999 unlock)
+   ===================================================================== */
+function openPaywall(){
+  modal(`<div class="modal paywall"><div class="modal-body" style="padding:2.2rem 2rem">
+    <div class="logo-lg gradient-text" style="justify-content:center;font-size:1.6rem;margin-bottom:.6rem"><span class="logo-dot"></span>Vira</div>
+    <p class="eyebrow" style="text-align:center">Your 3-day calendar is just the start</p>
+    <h2 style="font-size:1.5rem;margin-bottom:.2rem">Unlock full Vira</h2>
+    <div class="price gradient-text">₦2,999</div>
+    <p class="small" style="margin-bottom:1.4rem">One-time payment. No subscription. Unlocked forever on <b>${CURRENT.email}</b>.</p>
+    <div style="max-width:340px;margin:0 auto 1.6rem">
+      ${['All calendar lengths — 7, 14, 30, 60, 90, 180 & 365 days','Niche Decode dashboard','Product Foundry + full launch kit','Ads, Sales & Promotional copywriter'].map(f=>`<div class="feature-li"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>${f}</div>`).join('')}
+    </div>
+    <button class="btn" id="pay-btn" style="width:100%;max-width:340px">Pay ₦2,999 &amp; unlock everything</button>
+    <button class="btn btn-ghost" id="pay-close" style="width:100%;max-width:340px;margin-top:.6rem">Maybe later</button>
+  </div></div>`);
+  $('#pay-close').onclick=closeModal;
+  $('#pay-btn').onclick=()=>{
+    const btn=$('#pay-btn'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Processing…';
+    // Simulated one-time payment. Swap for Paystack/Flutterwave inline checkout on your backend.
+    setTimeout(()=>{
+      CURRENT.paid=true; CURRENT.paidAt=Date.now(); persist();
+      refreshPlanUI(); renderLengths(); renderNiche(); renderFoundry(); renderAds();
+      closeModal(); toast('🎉 Vira unlocked — every feature is yours');
+    },1100);
+  };
+}
+
+/* =====================================================================
+   SETTINGS (Gemini API key)
+   ===================================================================== */
+function openSettings(){
+  const cur=localStorage.getItem(LS.key)||'';
+  modal(`<div class="modal" style="max-width:560px"><div class="modal-head"><div><h2 style="font-size:1.25rem">AI settings</h2><p class="small">Vira generates with Google Gemini (gemini-2.0-flash).</p></div><button class="iconbtn" id="m-close">✕</button></div>
+  <div class="modal-body">
+    <div class="field"><label>Gemini API key</label><input class="input" id="set-key" type="password" placeholder="AIza…" value="${cur.replace(/"/g,'&quot;')}"/></div>
+    <p class="small" style="margin-bottom:1.2rem">Stored only in this browser (localStorage) and sent directly to Google when you generate. Get a free key at <span style="color:var(--purple-2)">aistudio.google.com/apikey</span>.</p>
+    <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:.9rem 1rem;margin-bottom:1.2rem">
+      <p class="small"><b style="color:#fff">Model routing (target design):</b> Vira is built to route Relationship posts, sales pages &amp; product content to Claude, structured posts &amp; FAQs to Gemini, and brainstorming to ChatGPT. Inside AI Studio everything falls back to Gemini — the full router activates once Vira runs on its own backend with Anthropic + OpenAI keys.</p>
+    </div>
+    <button class="btn" id="set-save" style="width:100%">Save key</button>
+  </div></div>`);
+  $('#m-close').onclick=closeModal;
+  $('#set-save').onclick=()=>{ const k=$('#set-key').value.trim(); if(k)localStorage.setItem(LS.key,k); else localStorage.removeItem(LS.key); closeModal(); toast('Saved'); };
+}
+function promptForKey(){
+  return new Promise(resolve=>{
+    modal(`<div class="modal" style="max-width:520px"><div class="modal-head"><div><h2 style="font-size:1.2rem">Add your Gemini API key</h2><p class="small">Needed to generate. Free from aistudio.google.com/apikey.</p></div></div>
+    <div class="modal-body">
+      <div class="field"><input class="input" id="pk-key" type="password" placeholder="AIza…" /></div>
+      <button class="btn" id="pk-save" style="width:100%">Save &amp; continue</button>
+      <button class="btn btn-ghost" id="pk-cancel" style="width:100%;margin-top:.6rem">Cancel</button>
+    </div></div>`);
+    const done=v=>{ closeModal(); resolve(v); };
+    $('#pk-save').onclick=()=>{ const k=$('#pk-key').value.trim(); if(!k)return toast('Paste a key'); localStorage.setItem(LS.key,k); done(k); };
+    $('#pk-cancel').onclick=()=>done(null);
+  });
+}
+
+/* =====================================================================
+   GROWTH CALENDAR
+   ===================================================================== */
+let selectedLen=3;
+function renderLengths(){
+  const row=$('#len-row'); row.innerHTML='';
+  const lbl=document.createElement('span'); lbl_style(lbl); lbl.textContent='Length:'; row.appendChild(lbl);
+  const lens=[3,...PAID_LENGTHS];
+  lens.forEach(n=>{
+    const c=document.createElement('div');
+    const locked = n!==3 && !isPaid();
+    c.className='chip'+(selectedLen===n?' active':'');
+    c.innerHTML = `${n} days${n===3?' · free':''}${locked?' 🔒':''}`;
+    c.onclick=()=>{ if(locked){ openPaywall(); return; } selectedLen=n; renderLengths(); };
+    row.appendChild(c);
+  });
+  if(!isPaid()){ const note=document.createElement('span'); note.className='small'; note.style.marginLeft='.4rem'; note.textContent='Free trial: 3-day calendar only'; row.appendChild(note); }
+}
+function lbl_style(el){ el.className='small'; el.style.fontWeight='600'; el.style.marginRight='.2rem'; }
+
+$('#btn-gen-cal').onclick=generateCalendar;
+
+async function generateCalendar(){
+  if(selectedLen!==3 && !isPaid()){ openPaywall(); return; }
+  const btn=$('#btn-gen-cal'); const orig=btn.innerHTML;
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Building your campaign…';
+  const p=CURRENT.profile;
+  const prompt = `${brandSeed()}
+
+TASK: Design a ${selectedLen}-day social content calendar (Facebook-first) for this creator.
+Cycle through the content pillars in order across the days so each pillar gets fair rotation.
+Assign each day exactly one campaign tag from this cycle: Growth, Authority, Relationship, Product (rotate them so the mix stays balanced).
+For each day give a SPECIFIC, scroll-stopping post topic/title — not generic. Each topic must clearly belong to that day's pillar.
+
+Return STRICT JSON only, an array of ${selectedLen} objects with keys:
+"day" (number), "pillar" (one of: ${p.pillars.join(' | ')}), "tag" (one of Growth|Authority|Relationship|Product), "title" (specific post topic, max 12 words).`;
+  try{
+    const raw = await callGemini(prompt,{json:true});
+    let arr = JSON.parse(cleanJSON(raw));
+    if(!Array.isArray(arr)) throw new Error('bad');
+    arr = arr.slice(0,selectedLen).map((d,i)=>({
+      day:i+1,
+      pillar: d.pillar || p.pillars[i%p.pillars.length],
+      tag: TAGS.includes(d.tag)? d.tag : TAGS[i%4],
+      title: d.title || `${p.pillars[i%p.pillars.length]} post`
+    }));
+    CURRENT.data.calendar={ len:selectedLen, days:arr, posts:{} };
+    persist();
+    renderCalendarGrid();
+    toast(`${selectedLen}-day calendar ready`);
+  }catch(err){ handleErr(err); }
+  finally{ btn.disabled=false; btn.innerHTML=orig; }
+}
+function cleanJSON(s){ return s.replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/```\s*$/,'').trim(); }
+
+function restoreCalendar(){ if(CURRENT.data && CURRENT.data.calendar){ selectedLen = isPaid()? CURRENT.data.calendar.len : 3; renderLengths(); renderCalendarGrid(); } }
+
+function renderCalendarGrid(){
+  const grid=$('#cal-grid'); grid.innerHTML='';
+  const cal=CURRENT.data.calendar; if(!cal){return;}
+  cal.days.forEach(d=>{
+    const c=document.createElement('div'); c.className='day-card fade-in';
+    c.innerHTML=`<div class="dnum">Day ${d.day}</div>
+      <div class="dtitle">${escapeHTML(d.title)}</div>
+      <div class="drow"><span class="dpillar">${escapeHTML(d.pillar)}</span><span class="tag tag-${d.tag}">${d.tag}</span></div>`;
+    c.onclick=()=>openDay(d);
+    grid.appendChild(c);
+  });
+}
+
+/* ---- DAY VIEW — topic-focused generation ---- */
+function openDay(day){
+  const cal=CURRENT.data.calendar;
+  const saved = cal.posts[day.day] || {content:'', words:400, instr:''};
+  modal(`<div class="modal"><div class="modal-head">
+      <div>
+        <span class="tag tag-${day.tag}">${day.tag}</span>
+        <h2 style="font-size:1.3rem;margin-top:.5rem">Day ${day.day}: ${escapeHTML(day.title)}</h2>
+        <p class="small">Pillar focus — <b style="color:var(--purple-2)">${escapeHTML(day.pillar)}</b>. This post is written to think about nothing but this.</p>
+      </div>
+      <button class="iconbtn" id="m-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="gen-panel" style="margin-bottom:1rem">
+        <div class="field"><label>Word count — <span id="dv-wc-lbl">${saved.words}</span> words</label>
+          <div class="wc-wrap">
+            <input class="input" type="number" id="dv-wc-num" min="1" max="10000" value="${saved.words}"/>
+            <input type="range" id="dv-wc-range" min="1" max="10000" value="${saved.words}"/>
+          </div>
+        </div>
+        <div class="field"><label>Add or remove instructions</label>
+          <textarea class="input" id="dv-instr" placeholder="e.g. Open with a personal story · add a scripture · remove the CTA · make it punchier">${escapeHTML(saved.instr)}</textarea>
+        </div>
+        <button class="btn" id="dv-gen">${saved.content?'Regenerate':'Generate this post'}</button>
+      </div>
+      <div class="output" id="dv-out">${saved.content? renderPost(saved.content) : '<span class="placeholder-note">Your finished, Facebook-ready post will appear here — laser-focused on '+escapeHTML(day.pillar)+'.</span>'}</div>
+      <div class="export-row" id="dv-export" ${saved.content?'':'style="display:none"'}>
+        ${exportButtons('dv')}
+      </div>
+    </div></div>`);
+  $('#m-close').onclick=closeModal;
+  bindWC('dv');
+  $('#dv-gen').onclick=()=>genDayPost(day);
+  bindExport('dv', ()=>({ text:(cal.posts[day.day]||{}).content||'', title:`Vira - Day ${day.day} - ${day.title}` }));
+}
+
+async function genDayPost(day){
+  const words=+$('#dv-wc-num').value||400;
+  const instr=$('#dv-instr').value.trim();
+  const btn=$('#dv-gen'); const o=btn.innerHTML; btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Writing…';
+  const p=CURRENT.profile;
+  const prompt=`${brandSeed()}
+
+>>> THE SINGLE MOST IMPORTANT PIECE OF CONTENT RIGHT NOW <<<
+You are writing ONE Facebook post and it must center ENTIRELY on this exact topic:
+
+   TOPIC: "${day.title}"
+   PILLAR: ${day.pillar}
+   CAMPAIGN INTENT: ${day.tag} ${tagIntent(day.tag)}
+
+Go deep and specific on "${day.title}". Do NOT drift into a generic version of the creator's overall theme — write as if you think about NOTHING but "${day.title}". Every sentence earns its place on this one subject.
+
+FORMAT (Facebook-appropriate):
+• Short paragraphs, generous line breaks, easy to read on a phone.
+• A scroll-stopping first line.
+• Natural, human, on-voice (${p.vibe}).
+• End with 4–8 relevant hashtags on the final line.
+
+LENGTH: about ${words} words.
+${instr? '\nEXTRA INSTRUCTIONS (obey exactly): '+instr : ''}
+
+Output ONLY the post text. No preamble, no explanation.`;
+  try{
+    const text=await callGemini(prompt,{maxWords:words});
+    CURRENT.data.calendar.posts[day.day]={content:text.trim(),words,instr};
+    persist();
+    $('#dv-out').innerHTML=renderPost(text.trim());
+    $('#dv-export').style.display='flex';
+    btn.innerHTML='Regenerate';
+  }catch(err){ handleErr(err); btn.innerHTML=o; }
+  finally{ btn.disabled=false; }
+}
+function tagIntent(t){return {Growth:'(designed to reach new people / be shared)',Authority:'(prove expertise, teach something real)',Relationship:'(build trust and connection, be human)',Product:'(gently lead toward an offer)'}[t]||'';}
+
+/* =====================================================================
+   NICHE DECODE (paid)
+   ===================================================================== */
+function renderNiche(){
+  if(!isPaid()){ $('#niche-lock').innerHTML=lockVeil('Niche Decode'); $('#niche-live').classList.add('hidden'); bindLock('#niche-lock'); return; }
+  $('#niche-lock').innerHTML=''; $('#niche-live').classList.remove('hidden');
+  if(CURRENT.data.niche) renderNicheCards(CURRENT.data.niche);
+  $('#btn-gen-niche').onclick=genNiche;
+}
+async function genNiche(){
+  const btn=$('#btn-gen-niche'); const o=btn.innerHTML; btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Decoding…';
+  const prompt=`${brandSeed()}
+
+TASK: Analyze what THIS creator's niche rewards on social (Facebook-first). Be specific to their pillars and audience, not generic advice.
+Return STRICT JSON with keys:
+"rhythm": {"summary": string, "cadence": string},
+"formats": [ {"name":string,"why":string} ] (4 items — the post formats that win in this niche),
+"triggers": [ {"name":string,"how":string} ] (4 items — save/share triggers),
+"donts": [ string ] (3 items — what quietly kills reach here).`;
+  try{
+    const raw=await callGemini(prompt,{json:true});
+    const data=JSON.parse(cleanJSON(raw));
+    CURRENT.data.niche=data; persist(); renderNicheCards(data);
+  }catch(err){ handleErr(err); }
+  finally{ btn.disabled=false; btn.innerHTML=o; }
+}
+function renderNicheCards(d){
+  const g=$('#niche-grid');
+  g.innerHTML=`
+    <div class="niche-card"><h3>🕒 Posting rhythm</h3><p><b>${escapeHTML(d.rhythm?.cadence||'')}</b></p><p class="small" style="margin-top:.5rem">${escapeHTML(d.rhythm?.summary||'')}</p></div>
+    <div class="niche-card"><h3>📐 Winning formats</h3>${(d.formats||[]).map(f=>`<p style="margin-bottom:.55rem"><b>${escapeHTML(f.name)}</b><br><span class="small">${escapeHTML(f.why)}</span></p>`).join('')}</div>
+    <div class="niche-card"><h3>💾 Save / share triggers</h3>${(d.triggers||[]).map(t=>`<p style="margin-bottom:.55rem"><b>${escapeHTML(t.name)}</b><br><span class="small">${escapeHTML(t.how)}</span></p>`).join('')}</div>
+    <div class="niche-card"><h3>🚫 Quietly kills reach</h3>${(d.donts||[]).map(x=>`<div class="feature-li" style="color:var(--muted)">• ${escapeHTML(x)}</div>`).join('')}</div>`;
+}
+
+/* =====================================================================
+   PRODUCT FOUNDRY (paid) — questionnaire → develop → full kit
+   ===================================================================== */
+const FOUNDRY_CHIPS={
+  about:['A step-by-step system','A signature framework','A transformation program','A done-with-you course'],
+  problem:['They feel stuck and overwhelmed','They lack a clear plan','They keep starting over','They can\'t monetize their skill'],
+  format:['Guide','Course','Template pack','Cohort'],
+  price:['Budget','Mid','Premium']
+};
+function renderFoundry(){
+  const wrap=$('#foundry-live');
+  if(!isPaid()){ $('#foundry-lock').innerHTML=lockVeil('Product Foundry'); wrap.classList.add('hidden'); bindLock('#foundry-lock'); return; }
+  $('#foundry-lock').innerHTML=''; wrap.classList.remove('hidden');
+  const saved=CURRENT.data.foundryAnswers||{about:'',problem:'',who:CURRENT.profile.who,format:'Course',price:'Mid'};
+  wrap.innerHTML=`
+    ${foundryQ('about','What is the product / course about?',saved.about,true)}
+    ${foundryQ('problem','What problem does it solve?',saved.problem,true)}
+    ${foundryQ('who','Who is it for?',saved.who,true)}
+    ${foundryQ('format','Format',saved.format,false,FOUNDRY_CHIPS.format)}
+    ${foundryQ('price','Price range',saved.price,false,FOUNDRY_CHIPS.price)}
+    <button class="btn" id="foundry-dev" style="margin-top:.4rem">Develop this product →</button>
+    <div id="foundry-output" style="margin-top:1.6rem"></div>`;
+  // chip bindings
+  wrap.querySelectorAll('.q-block').forEach(block=>{
+    const key=block.dataset.q;
+    block.querySelectorAll('.chip').forEach(chip=>{
+      chip.onclick=()=>{
+        const single=['format','price'].includes(key);
+        if(single){ block.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); chip.classList.add('active'); const inp=block.querySelector('.q-inp'); if(inp)inp.value=chip.dataset.val; }
+        else { const inp=block.querySelector('.q-inp'); inp.value=(inp.value?inp.value+' ':'')+chip.dataset.val; }
+      };
+    });
+  });
+  $('#foundry-dev').onclick=developProduct;
+  if(CURRENT.data.foundryKit) renderFoundryKit(CURRENT.data.foundryKit);
+}
+function foundryQ(key,label,val,isText,chips){
+  const suggest = chips || FOUNDRY_CHIPS[key] || [];
+  const control = ['format','price'].includes(key)
+    ? `<input class="q-inp" type="hidden" value="${escapeAttr(val)}"/>
+       <div style="display:flex;flex-wrap:wrap;gap:.5rem">${suggest.map(s=>`<div class="chip ${val===s?'active':''}" data-val="${escapeAttr(s)}">${s}</div>`).join('')}</div>`
+    : `<textarea class="input q-inp" placeholder="Type your answer…">${escapeHTML(val||'')}</textarea>
+       <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem">${suggest.map(s=>`<div class="chip" data-val="${escapeAttr(s)}">+ ${s}</div>`).join('')}</div>`;
+  return `<div class="q-block" data-q="${key}"><div class="qlabel">${label}</div>${control}</div>`;
+}
+function collectFoundry(){
+  const a={};
+  $('#foundry-live').querySelectorAll('.q-block').forEach(b=>{ a[b.dataset.q]=b.querySelector('.q-inp').value.trim(); });
+  return a;
+}
+async function developProduct(){
+  const a=collectFoundry();
+  if(!a.about){ toast('Tell Vira what the product is about'); return; }
+  CURRENT.data.foundryAnswers=a; persist();
+  const out=$('#foundry-output');
+  out.innerHTML=`<div class="gen-panel">
+    <div class="field"><label>Word count (product content) — <span id="fd-wc-lbl">2000</span> words</label>
+      <div class="wc-wrap"><input class="input" type="number" id="fd-wc-num" min="100" max="10000" value="2000"/><input type="range" id="fd-wc-range" min="100" max="10000" value="2000"/></div>
+    </div>
+    <div class="field"><label>Add or remove instructions</label><textarea class="input" id="fd-instr" placeholder="e.g. Nigerian examples · faith-based tone · add a module on pricing"></textarea></div>
+    <button class="btn" id="fd-build">Build the full product + launch kit</button>
+  </div>
+  <div id="fd-kit" style="margin-top:1.4rem"></div>`;
+  bindWC('fd');
+  $('#fd-build').onclick=()=>buildFoundryKit(a);
+}
+async function buildFoundryKit(a){
+  const words=+$('#fd-wc-num').value||2000;
+  const instr=$('#fd-instr').value.trim();
+  const btn=$('#fd-build'); const o=btn.innerHTML; btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Building your product + launch kit…';
+  const p=CURRENT.profile;
+  const ctx=`${brandSeed()}
+
+PRODUCT BRIEF:
+• About: ${a.about}
+• Problem it solves: ${a.problem}
+• For: ${a.who}
+• Format: ${a.format}
+• Price tier: ${a.price}
+${instr? '• Extra instructions (obey): '+instr : ''}`;
+  try{
+    // 1) Full product/course content (long-form → Claude in target design; Gemini here)
+    const productPrompt=`${ctx}
+
+TASK: Write the FULL ${a.format.toLowerCase()} content (~${words} words). Real, usable content the buyer can consume — modules/sections with substance, examples, and action steps. Well structured with clear headings. On-voice (${p.vibe}). Output only the content.`;
+    const product=await callGemini(productPrompt,{maxWords:words});
+
+    // 2) Launch & sales materials (JSON)
+    const kitPrompt=`${ctx}
+
+TASK: Create launch & sales materials for this product. Return STRICT JSON with keys:
+"salesPage": {"headline":string,"problem":string,"solution":string,"benefits":[string],"guarantee":string,"cta":string},
+"launchSequence": [ {"post":number,"angle":string,"body":string} ] (exactly 4 posts, Facebook-formatted with line breaks),
+"announcement": string (a WhatsApp/email broadcast announcing it),
+"faq": [ {"q":string,"a":string} ] (6 items).`;
+    const raw=await callGemini(kitPrompt,{json:true});
+    const kit=JSON.parse(cleanJSON(raw));
+    kit.product=product.trim();
+    CURRENT.data.foundryKit=kit; persist();
+    renderFoundryKit(kit);
+    toast('Product + launch kit ready');
+  }catch(err){ handleErr(err); }
+  finally{ btn.disabled=false; btn.innerHTML=o; }
+}
+function renderFoundryKit(kit){
+  const host = $('#fd-kit') || (function(){ const o=$('#foundry-output'); o.innerHTML='<div id="fd-kit"></div>'; return $('#fd-kit'); })();
+  const sp=kit.salesPage||{};
+  const salesText = `# ${sp.headline||''}\n\n## The Problem\n${sp.problem||''}\n\n## The Solution\n${sp.solution||''}\n\n## What You Get\n${(sp.benefits||[]).map(b=>'• '+b).join('\n')}\n\n## Our Guarantee\n${sp.guarantee||''}\n\n## ${sp.cta||'Get it now'}`;
+  const launchText = (kit.launchSequence||[]).map(l=>`POST ${l.post} — ${l.angle}\n\n${l.body}`).join('\n\n———\n\n');
+  const faqText = (kit.faq||[]).map(f=>`Q: ${f.q}\nA: ${f.a}`).join('\n\n');
+  host.innerHTML=`
+    ${matBlock('fd-prod','📘 Full product content',kit.product,renderPost(kit.product))}
+    ${matBlock('fd-sales','💰 Sales page',salesText, renderPost(salesText))}
+    ${matBlock('fd-launch','🚀 4-post launch sequence',launchText,renderPost(launchText))}
+    ${matBlock('fd-ann','📣 WhatsApp / email announcement',kit.announcement,renderPost(kit.announcement))}
+    ${matBlock('fd-faq','❓ FAQ',faqText,renderPost(faqText))}`;
+  bindMat('fd-prod',kit.product,'Vira - Product Content');
+  bindMat('fd-sales',salesText,'Vira - Sales Page');
+  bindMat('fd-launch',launchText,'Vira - Launch Sequence');
+  bindMat('fd-ann',kit.announcement,'Vira - Announcement');
+  bindMat('fd-faq',faqText,'Vira - FAQ');
+}
+function matBlock(id,title,rawText,html){
+  return `<details class="mat" style="margin-bottom:.9rem"><summary>${title}<span class="small">expand</span></summary>
+    <div class="matbody"><div class="output" id="${id}-out">${html}</div>
+    <div class="export-row">${exportButtons(id)}</div></div></details>`;
+}
+function bindMat(id,text,title){ bindExport(id, ()=>({text,title})); }
+
+/* =====================================================================
+   ADS / SALES / PROMO (paid)
+   ===================================================================== */
+function renderAds(){
+  const wrap=$('#ads-live');
+  if(!isPaid()){ $('#ads-lock').innerHTML=lockVeil('Ads, Sales & Promotional Copywriter'); wrap.classList.add('hidden'); bindLock('#ads-lock'); return; }
+  $('#ads-lock').innerHTML=''; wrap.classList.remove('hidden');
+  const s=CURRENT.data.ads||{type:'Ad copy',prompt:'',words:300,instr:'',content:''};
+  wrap.innerHTML=`
+    <div class="gen-panel" style="margin-bottom:1rem">
+      <div class="field"><label>Copy type</label>
+        <div style="display:flex;flex-wrap:wrap;gap:.6rem" id="ads-types">
+          ${['Ad copy','Sales copy','Promotional copy'].map(t=>`<div class="chip ${s.type===t?'active':''}" data-t="${t}">${t}</div>`).join('')}
+        </div>
+      </div>
+      <div class="field"><label>What do you want to write? Describe it.</label>
+        <textarea class="input" id="ads-prompt" placeholder="e.g. A Facebook ad for my ₦15k budgeting course, targeting young Nigerian professionals, emphasising the free bonus template">${escapeHTML(s.prompt)}</textarea>
+      </div>
+      <div class="field"><label>Word count — <span id="ads-wc-lbl">${s.words}</span> words</label>
+        <div class="wc-wrap"><input class="input" type="number" id="ads-wc-num" min="100" max="10000" value="${s.words}"/><input type="range" id="ads-wc-range" min="100" max="10000" value="${s.words}"/></div>
+      </div>
+      <div class="field"><label>Add or remove instructions</label><textarea class="input" id="ads-instr" placeholder="e.g. add urgency · remove emojis · 2 variations">${escapeHTML(s.instr)}</textarea></div>
+      <button class="btn" id="ads-gen">Generate copy</button>
+    </div>
+    <div class="output" id="ads-out">${s.content?renderPost(s.content):'<span class="placeholder-note">Your finished copy will appear here.</span>'}</div>
+    <div class="export-row" id="ads-export" ${s.content?'':'style="display:none"'}>${exportButtons('ads')}</div>`;
+  let type=s.type;
+  wrap.querySelectorAll('#ads-types .chip').forEach(c=>c.onclick=()=>{ type=c.dataset.t; wrap.querySelectorAll('#ads-types .chip').forEach(x=>x.classList.remove('active')); c.classList.add('active'); });
+  bindWC('ads');
+  $('#ads-gen').onclick=()=>genAds(()=>type);
+  bindExport('ads', ()=>({text:(CURRENT.data.ads||{}).content||'',title:'Vira - '+((CURRENT.data.ads||{}).type||'Copy')}));
+}
+async function genAds(getType){
+  const type=getType();
+  const promptText=$('#ads-prompt').value.trim();
+  if(!promptText){ toast('Describe what you want written'); return; }
+  const words=+$('#ads-wc-num').value||300;
+  const instr=$('#ads-instr').value.trim();
+  const btn=$('#ads-gen'); const o=btn.innerHTML; btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Writing…';
+  const p=CURRENT.profile;
+  const prompt=`${brandSeed()}
+
+TASK: Write ${type} for this creator.
+BRIEF: ${promptText}
+TYPE INTENT: ${ {'Ad copy':'a paid ad that stops the scroll and drives one clear action','Sales copy':'persuasive long-form that overcomes objections and sells','Promotional copy':'an announcement/promo that builds excitement'}[type] }
+Length: about ${words} words. Facebook-appropriate formatting, short paragraphs, strong hook, clear CTA. On-voice (${p.vibe}).
+${instr? 'Extra instructions (obey): '+instr : ''}
+Output ONLY the copy.`;
+  try{
+    const text=await callGemini(prompt,{maxWords:words});
+    CURRENT.data.ads={type,prompt:promptText,words,instr,content:text.trim()}; persist();
+    $('#ads-out').innerHTML=renderPost(text.trim());
+    $('#ads-export').style.display='flex';
+  }catch(err){ handleErr(err); }
+  finally{ btn.disabled=false; btn.innerHTML=o; }
+}
+
+/* =====================================================================
+   WORD-COUNT control binding (number <-> slider), export buttons
+   ===================================================================== */
+function bindWC(prefix){
+  const num=$('#'+prefix+'-wc-num'), range=$('#'+prefix+'-wc-range'), lbl=$('#'+prefix+'-wc-lbl');
+  if(!num||!range)return;
+  const min=+range.min, max=+range.max;
+  const fill=v=>{ range.style.setProperty('--fill', ((v-min)/(max-min)*100)+'%'); };
+  const sync=(v)=>{ v=Math.max(min,Math.min(max,+v||min)); num.value=v; range.value=v; if(lbl)lbl.textContent=v; fill(v); };
+  num.oninput=()=>sync(num.value); range.oninput=()=>sync(range.value);
+  sync(num.value);
+}
+function exportButtons(prefix){
+  return `<button class="btn btn-ghost btn-sm" data-x="copy" data-p="${prefix}">📋 Copy</button>
+    <button class="btn btn-ghost btn-sm" data-x="word" data-p="${prefix}">📄 Word (.doc)</button>
+    <button class="btn btn-ghost btn-sm" data-x="pdf" data-p="${prefix}">🖨️ PDF</button>`;
+}
+function bindExport(prefix, getData){
+  document.querySelectorAll(`[data-p="${prefix}"]`).forEach(b=>{
+    b.onclick=()=>{
+      const {text,title}=getData();
+      if(!text){ toast('Generate something first'); return; }
+      if(b.dataset.x==='copy') copyText(text);
+      else if(b.dataset.x==='word') downloadDoc(text,title);
+      else downloadPDF(text,title);
+    };
+  });
+}
+
+/* =====================================================================
+   EXPORT helpers
+   ===================================================================== */
+function copyText(t){ navigator.clipboard.writeText(t).then(()=>toast('Copied to clipboard')).catch(()=>toast('Copy failed')); }
+function downloadDoc(text,title){
+  const htmlBody = text.split('\n').map(l=>`<p style="margin:0 0 10px">${escapeHTML(l)||'&nbsp;'}</p>`).join('');
+  const html=`<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${escapeHTML(title)}</title></head><body style="font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.5">${htmlBody}</body></html>`;
+  const blob=new Blob(['﻿',html],{type:'application/msword'});
+  triggerDownload(blob, sanitize(title)+'.doc');
+  toast('Word file downloaded');
+}
+function downloadPDF(text,title){
+  const w=window.open('','_blank');
+  if(!w){ toast('Allow pop-ups to print/save PDF'); return; }
+  const body=text.split('\n').map(l=>`<p>${escapeHTML(l)||'&nbsp;'}</p>`).join('');
+  w.document.write(`<html><head><title>${escapeHTML(title)}</title><style>
+    body{font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:0 24px;line-height:1.65;color:#111}
+    p{margin:0 0 10px} h1{font-family:Arial}</style></head>
+    <body><h1 style="font-size:16pt">${escapeHTML(title)}</h1>${body}
+    <script>window.onload=function(){window.print();}<\/script></body></html>`);
+  w.document.close();
+  toast('Opening print dialog — choose “Save as PDF”');
+}
+function triggerDownload(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+function sanitize(s){ return (s||'vira').replace(/[^\w\-]+/g,'_').slice(0,60); }
+
+/* =====================================================================
+   UI utilities
+   ===================================================================== */
+function modal(inner){ const r=$('#modal-root'); r.innerHTML=`<div class="modal-overlay">${inner}</div>`; r.querySelector('.modal-overlay').addEventListener('click',e=>{ if(e.target.classList.contains('modal-overlay')) closeModal(); }); document.body.style.overflow='hidden'; }
+function closeModal(){ $('#modal-root').innerHTML=''; document.body.style.overflow=''; }
+let toastT;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
+function handleErr(err){ console.error(err); if(err.message==='no-key')return; toast('⚠ '+ (err.message||'Something went wrong')); }
+function escapeHTML(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escapeAttr(s){ return escapeHTML(s).replace(/"/g,'&quot;'); }
+function renderPost(text){
+  // lightweight: bold **x**, headings ## / #, keep line breaks
+  let h=escapeHTML(text);
+  h=h.replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>');
+  h=h.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  return h;
+}
+function lockVeil(feature){
+  return `<div class="locked-veil">
+    <div class="lockicon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--purple-2)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+    <h3 style="font-size:1.2rem;margin-bottom:.4rem">${feature} is a Pro feature</h3>
+    <p class="small" style="max-width:380px;margin:0 auto 1.2rem">Unlock Vira once for ₦2,999 and get this plus every calendar length — forever.</p>
+    <button class="btn" data-unlock>Unlock full Vira</button>
+  </div>`;
+}
+function bindLock(sel){ const b=$(sel+' [data-unlock]'); if(b)b.onclick=openPaywall; }
+
+/* ---- go ---- */
+boot();
+</script>
+</body>
+</html>
